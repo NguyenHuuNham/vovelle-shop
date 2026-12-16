@@ -1,0 +1,8 @@
+.agents/
+assets/
+docs/
+data/
+.git/
+.next/
+node_modules/
+*.log
