@@ -6,6 +6,7 @@ import {
   readReceiptOrderNumbers,
   RECEIPT_COOKIE,
 } from '@/lib/auth';
+import { createCjOrder } from '@/lib/cj';
 import {
   buildTimelineForStatus,
   getCartView,
@@ -250,6 +251,29 @@ export async function POST(req: NextRequest) {
       unknown
     >;
     const order = await mapOrderRow(orderRow, db);
+
+    // Gửi đơn sang CJ Dropshipping
+    if (process.env.CJ_API_KEY) {
+      try {
+        const cjResult = await createCjOrder({
+          orderNumber,
+          shippingCountryCode: shippingAddress.country,
+          shippingProvince: shippingAddress.state || shippingAddress.city,
+          shippingCity: shippingAddress.city,
+          shippingAddress: `${shippingAddress.line1} ${shippingAddress.line2 || ''}`.trim(),
+          shippingCustomerName: name,
+          shippingZip: shippingAddress.postalCode,
+          shippingPhone: phone || '0000000000',
+          products: cart.items.map((item) => ({
+            vid: String(item.variantId),
+            quantity: item.quantity,
+          })),
+        });
+        console.log('CJ Order Result:', cjResult);
+      } catch (cjErr) {
+        console.error('CJ Dropshipping sync failed:', cjErr);
+      }
+    }
 
     const prevReceipts = await readReceiptOrderNumbers();
     const nextReceipts = [orderNumber, ...prevReceipts.filter((n) => n !== orderNumber)].slice(
