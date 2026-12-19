@@ -19,6 +19,7 @@ const spaceGrotesk = Space_Grotesk({
   variable: '--font-space',
   display: 'swap',
   preload: false,
+  adjustFontFallback: false,
 });
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -27,6 +28,7 @@ const plusJakarta = Plus_Jakarta_Sans({
   variable: '--font-jakarta',
   display: 'swap',
   preload: false,
+  adjustFontFallback: false,
 });
 
 export async function generateMetadata(): Promise<Metadata> {
