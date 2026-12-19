@@ -1,8 +1,6 @@
-import {
-  NextResponse
-} from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
     const { page, referrer } = body;
@@ -16,9 +14,29 @@ export async function POST(request: Request) {
       );
     }
 
-    const message = `🔔 *Có khách truy cập mới!*\n\nTrang: ${
-      page || 'Trang chủ'
-    }\nNguồn: ${referrer || 'Truy cập trực tiếp'}`;
+    // Lấy IP từ header của request
+    const forwarded = request.headers.get('x-forwarded-for');
+    const ip = forwarded ? forwarded.split(',')[0] : (request.ip || '127.0.0.1');
+
+    // Lấy thông tin vị trí từ ipinfo.io
+    let location = 'Không xác định';
+    try {
+      const ipinfoRes = await fetch(
+        `https://ipinfo.io/${ip}?token=${process.env.IPINFO_TOKEN}`
+      );
+      if (ipinfoRes.ok) {
+        const ipinfoData = await ipinfoRes.json();
+        location = `${ipinfoData.city || 'Ẩn danh'}, ${ipinfoData.country || ''}`.trim();
+      }
+    } catch (e) {
+      // Nếu lỗi ipinfo vẫn tiếp tục gửi thông báo mà không hiển thị location
+    }
+
+    const message =
+      `🔔 *Có khách truy cập mới!*\n\n` +
+      `Trang: [${page}](${page})\n` +
+      `Nguồn: ${referrer || 'Truy cập trực tiếp'}\n` +
+      `📍 Vị trí: \`${location}\``;
 
     await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
       method: 'POST',
@@ -32,6 +50,6 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ status: 'ok' });
   } catch (error) {
-    return NextResponse.json({ error: 'Lỗi server' }, { status: 500 });
+    return NextResponse.json({ error: 'Máy chủ Lỗi' }, { status: 500 });
   }
 }
