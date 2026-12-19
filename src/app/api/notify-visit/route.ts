@@ -4,10 +4,11 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
     const { page, referrer } = body;
-    const token = process.env.TELEGRAM_BOT_TOKEN;
-    const chatId = process.env.TELEGRAM_CHAT_ID;
 
-    if (!token || !chatId) {
+    const token = process.env.TELEGRAM_BOT_TOKEN;
+    const chatid = process.env.TELEGRAM_CHAT_ID;
+
+    if (!token || !chatid) {
       return NextResponse.json(
         { error: 'Thiếu cấu hình bot' },
         { status: 500 }
@@ -16,9 +17,13 @@ export async function POST(request: NextRequest) {
 
     // Lấy IP từ header để tương thích Next.js 15
     const forwarded = request.headers.get('x-forwarded-for');
-    const ip = forwarded
-      ? forwarded.split(',')[0].trim()
-      : request.headers.get('x-real-ip') ?? 'unknown';
+    let ip = '';
+
+    if (forwarded) {
+      ip = forwarded.split(',')[0].trim();
+    } else {
+      ip = request.headers.get('x-real-ip') ?? 'không xác định';
+    }
 
     // Lấy thông tin vị trí từ ipinfo.io
     let location = 'Không xác định';
@@ -31,27 +36,29 @@ export async function POST(request: NextRequest) {
         location = `${ipinfoData.city || 'Ẩn danh'}, ${ipinfoData.country || ''}`.trim();
       }
     } catch (e) {
-      // Nếu lỗi ipinfo vẫn tiếp tục gửi thông báo mà không hiển thị location
+      // Nếu ipinfo error vẫn tiếp tục gửi thông báo mà không hiển thị location
     }
 
-    const message =
-      `🔔 *Có khách truy cập mới!*\n\n` +
-      `Trang: [${page}](${page})\n` +
-      `Nguồn: ${referrer || 'Truy cập trực tiếp'}\n` +
-      `📍 Vị trí: \`${location}\``;
+    const message = `
+🔔 Có khách truy cập mới!
+
+Trang: ${page || ''}
+Nguồn: ${referrer || 'Truy cập trực tiếp'}
+
+📍 Vị trí: ${location}
+    `.trim();
 
     await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+      },
       body: JSON.stringify({
-        chat_id: chatId,
+        chat_id: chatid,
         text: message,
         parse_mode: 'Markdown',
       }),
     });
 
-    return NextResponse.json({ status: 'ok' });
-  } catch (error) {
-    return NextResponse.json({ error: 'Máy chủ Lỗi' }, { status: 500 });
-  }
-}
+    return NextResponse.json({ status: 'ok'
+      },
