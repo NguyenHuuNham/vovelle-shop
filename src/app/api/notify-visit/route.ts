@@ -14,9 +14,11 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Lấy IP từ header của request
+    // Lấy IP từ header để tương thích Next.js 15
     const forwarded = request.headers.get('x-forwarded-for');
-    const ip = forwarded ? forwarded.split(',')[0] : (request.ip || '127.0.0.1');
+    const ip = forwarded
+      ? forwarded.split(',')[0].trim()
+      : request.headers.get('x-real-ip') ?? 'unknown';
 
     // Lấy thông tin vị trí từ ipinfo.io
     let location = 'Không xác định';
