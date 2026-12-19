@@ -9,7 +9,7 @@ import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { CartDrawer } from '@/components/CartDrawer';
 import { SearchModal } from '@/components/SearchModal';
-import { LiveChatWidget } from '@/components/LiveChatWidget';
+import { LiveChatWidget from '@/components/LiveChatWidget';
 
 export const dynamic = 'force-dynamic';
 
@@ -47,7 +47,11 @@ export const viewport: Viewport = {
   themeColor: '#070514',
 };
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const storefront = await getStorefrontConfig();
   const themeStyle = {
     '--bg-obsidian': storefront.theme.bgObsidian,
@@ -63,44 +67,3 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html
       lang="en"
-      style={themeStyle}
-      className={`${spaceGrotesk.variable} ${plusJakarta.variable}`}
-    >
-      <body
-        className="min-h-screen flex flex-col selection:bg-[#005EFF]/25"
-        style={{ backgroundColor: 'var(--bg-obsidian)', color: '#FFFFFF' }}
-      >
-        <StoreProvider initialStorefront={storefront}>
-          <Navbar />
-          <main id="MainContent" className="flex-1">
-            {children}
-          </main>
-          <Footer />
-          <CartDrawer />
-          <SearchModal />
-          <LiveChatWidget />
-
-          <Script id="telegram-visit-notify" strategy="afterInteractive">
-            {\`
-              try {
-                if (!sessionStorage.getItem("visit_notified")) {
-                  sessionStorage.setItem("visit_notified", "true");
-                  const time = new Date().toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' });
-                  fetch("/api/notify-visit", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                      page: window.location.pathname,
-                      referer: document.referrer || '',
-                      time: time
-                    }),
-                  }).catch(() => {});
-                }
-              } catch (e) {}
-            \`}
-          </Script>
-        </StoreProvider>
-      </body>
-    </html>
-  );
-}
