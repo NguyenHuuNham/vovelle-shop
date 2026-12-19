@@ -27,31 +27,38 @@ export async function POST(request: NextRequest) {
       ip = request.headers.get('x-real-ip') ?? 'không xác định';
     }
 
-    // Lấy thông tin vị trí từ ipinfo.io
+    // Lấy thông tin khu vực và nhà mạng từ ipwho.is (không cần token)
     let location = 'Không xác định';
+    let isp = 'Không xác định';
+
     if (ip && ip !== 'không xác định') {
       try {
-        const ipinfoRes = await fetch(
-          `https://ipinfo.io/${ip}?token=${process.env.IPINFO_TOKEN}`
-        );
-        if (ipinfoRes.ok) {
-          const ipinfoData = await ipinfoRes.json();
-          const city = ipinfoData.city || 'Ẩn danh';
-          const country = ipinfoData.country || '';
-          location = country ? `${city}, ${country}` : city;
+        const geoRes = await fetch(`https://ipwho.is/${ip}`);
+        if (geoRes.ok) {
+          const geoData = await geoRes.json();
+          if (geoData.success) {
+            const parts = [geoData.city, geoData.region, geoData.country].filter(Boolean);
+            if (parts.length > 0) {
+              location = parts.join(', ');
+            }
+            if (geoData.connection?.isp) {
+              isp = geoData.connection.isp;
+            }
+          }
         }
       } catch (e) {
-        // Nếu ipinfo lỗi vẫn tiếp tục gửi thông báo
+        // Nếu tra cứu lỗi vẫn tiếp tục gửi thông báo
       }
     }
 
     const message = `
 🔔 Có khách truy cập mới!
 
-Trang: ${page || '/'}
-Nguồn: ${referrer || 'Truy cập trực tiếp'}
-IP: ${ip}
-📍 Vị trí: ${location}
+📄 Trang: ${page || '/'}
+🔗 Nguồn: ${referrer || 'Truy cập trực tiếp'}
+🌐 IP: ${ip}
+📍 Khu vực: ${location}
+📡 Nhà mạng: ${isp}
     `.trim();
 
     await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
@@ -62,7 +69,6 @@ IP: ${ip}
       body: JSON.stringify({
         chat_id: chatid,
         text: message,
-        parse_mode: 'Markdown',
       }),
     });
 
