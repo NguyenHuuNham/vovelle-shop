@@ -1,7 +1,6 @@
 import React from 'react';
 import type { Metadata, Viewport } from 'next';
 import Script from 'next/script';
-import { Plus_Jakarta_Sans, Space_Grotesk } from 'next/font/google';
 import './globals.css';
 import { getStorefrontConfig } from '@/lib/db';
 import { StoreProvider } from '@/components/StoreProvider';
@@ -12,24 +11,6 @@ import { SearchModal } from '@/components/SearchModal';
 import { LiveChatWidget } from '@/components/LiveChatWidget';
 
 export const dynamic = 'force-dynamic';
-
-const spaceGrotesk = Space_Grotesk({
-  subsets: ['latin'],
-  weight: ['500', '600', '700'],
-  variable: '--font-space',
-  display: 'swap',
-  preload: false,
-  adjustFontFallback: false,
-});
-
-const plusJakarta = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-jakarta',
-  display: 'swap',
-  preload: false,
-  adjustFontFallback: false,
-});
 
 export async function generateMetadata(): Promise<Metadata> {
   const cfg = await getStorefrontConfig();
@@ -56,6 +37,8 @@ export default async function RootLayout({
 }) {
   const storefront = await getStorefrontConfig();
   const themeStyle = {
+    '--font-space': '"Space Grotesk", sans-serif',
+    '--font-jakarta': '"Plus Jakarta Sans", sans-serif',
     '--bg-obsidian': storefront.theme.bgObsidian,
     '--bg-indigo': storefront.theme.bgIndigo,
     '--bg-elevated': storefront.theme.bgElevated,
@@ -67,11 +50,19 @@ export default async function RootLayout({
   } as React.CSSProperties;
 
   return (
-    <html
-      lang="en"
-      className={`${spaceGrotesk.variable} ${plusJakarta.variable}`}
-      style={themeStyle}
-    >
+    <html lang="en" style={themeStyle}>
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+          rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossOrigin="anonymous"
+        />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+          rel="stylesheet"
+        />
+      </head>
       <body className="min-h-screen bg-[var(--bg-obsidian)] text-[var(--ink-ivory)] antialiased font-sans">
         <StoreProvider initialStorefront={storefront}>
           <Navbar />
