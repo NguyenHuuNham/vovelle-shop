@@ -1,5 +1,6 @@
 import React from 'react';
 import type { Metadata, Viewport } from 'next';
+import Script from 'next/script';
 import { Plus_Jakarta_Sans, Space_Grotesk } from 'next/font/google';
 import './globals.css';
 import { getStorefrontConfig } from '@/lib/db';
@@ -77,6 +78,24 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <SearchModal />
           <LiveChatWidget />
         </StoreProvider>
+
+        <Script id="telegram-visit-notify" strategy="afterInteractive">
+          {`
+            try {
+              if (!sessionStorage.getItem("visit_notified")) {
+                sessionStorage.setItem("visit_notified", "1");
+                fetch("/.netlify/functions/notify-visit", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    page: window.location.pathname,
+                    referrer: document.referrer || "Truy cập trực tiếp"
+                  })
+                }).catch(() => {});
+              }
+            } catch (e) {}
+          `}
+        </Script>
       </body>
     </html>
   );
