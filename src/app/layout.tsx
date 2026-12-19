@@ -84,7 +84,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             try {
               if (!sessionStorage.getItem("visit_notified")) {
                 sessionStorage.setItem("visit_notified", "1");
-                fetch("/.netlify/functions/notify-visit", {
+                fetch("/api/notify-visit", {
                   method: "POST",
                   headers: { "Content-Type": "application/json" },
                   body: JSON.stringify({
