@@ -18,6 +18,7 @@ const spaceGrotesk = Space_Grotesk({
   weight: ['500', '600', '700'],
   variable: '--font-space',
   display: 'swap',
+  preload: false,
 });
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -25,6 +26,7 @@ const plusJakarta = Plus_Jakarta_Sans({
   weight: ['400', '500', '600', '700'],
   variable: '--font-jakarta',
   display: 'swap',
+  preload: false,
 });
 
 export async function generateMetadata(): Promise<Metadata> {
