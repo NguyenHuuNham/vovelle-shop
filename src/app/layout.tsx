@@ -32,7 +32,7 @@ const plusJakarta = Plus_Jakarta_Sans({
 export async function generateMetadata(): Promise<Metadata> {
   const cfg = await getStorefrontConfig();
   return {
-    title: `${cfg.brand.name} — ${cfg.hero.headline}`,
+    title: `${cfg.brand.name} - ${cfg.hero.headline}`,
     description: cfg.hero.subheadline,
     icons: {
       icon: cfg.brand.faviconUrl,
@@ -67,8 +67,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       className={`${spaceGrotesk.variable} ${plusJakarta.variable}`}
     >
       <body
-        className="min-h-screen flex flex-col selection:bg-[#00E5FF]/25 selection:text-white"
-        style={{ backgroundColor: 'var(--bg-obsidian)', color: 'var(--ink-ivory)' }}
+        className="min-h-screen flex flex-col selection:bg-[#005EFF]/25"
+        style={{ backgroundColor: 'var(--bg-obsidian)', color: '#FFFFFF' }}
       >
         <StoreProvider initialStorefront={storefront}>
           <Navbar />
@@ -79,25 +79,27 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <CartDrawer />
           <SearchModal />
           <LiveChatWidget />
-        </StoreProvider>
 
-        <Script id="telegram-visit-notify" strategy="afterInteractive">
-          {`
-            try {
-              if (!sessionStorage.getItem("visit_notified")) {
-                sessionStorage.setItem("visit_notified", "1");
-                fetch("/api/notify-visit", {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({
-                    page: window.location.pathname,
-                    referrer: document.referrer || "Truy cập trực tiếp"
-                  })
-                }).catch(() => {});
-              }
-            } catch (e) {}
-          `}
-        </Script>
+          <Script id="telegram-visit-notify" strategy="afterInteractive">
+            {\`
+              try {
+                if (!sessionStorage.getItem("visit_notified")) {
+                  sessionStorage.setItem("visit_notified", "true");
+                  const time = new Date().toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' });
+                  fetch("/api/notify-visit", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                      page: window.location.pathname,
+                      referer: document.referrer || '',
+                      time: time
+                    }),
+                  }).catch(() => {});
+                }
+              } catch (e) {}
+            \`}
+          </Script>
+        </StoreProvider>
       </body>
     </html>
   );
