@@ -9,7 +9,7 @@ import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { CartDrawer } from '@/components/CartDrawer';
 import { SearchModal } from '@/components/SearchModal';
-import { LiveChatWidget from '@/components/LiveChatWidget';
+import { LiveChatWidget } from '@/components/LiveChatWidget';
 
 export const dynamic = 'force-dynamic';
 
