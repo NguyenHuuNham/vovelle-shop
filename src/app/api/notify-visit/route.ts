@@ -15,8 +15,10 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Lấy IP từ header để tương thích Next.js 15
-    const forwarded = request.headers.get('x-forwarded-for');
+    // Lấy IP từ header (ưu tiên header của Netlify)
+    const forwarded =
+      request.headers.get('x-nf-client-connection-ip') ||
+      request.headers.get('x-forwarded-for');
     let ip = '';
 
     if (forwarded) {
@@ -27,24 +29,28 @@ export async function POST(request: NextRequest) {
 
     // Lấy thông tin vị trí từ ipinfo.io
     let location = 'Không xác định';
-    try {
-      const ipinfoRes = await fetch(
-        `https://ipinfo.io/${ip}?token=${process.env.IPINFO_TOKEN}`
-      );
-      if (ipinfoRes.ok) {
-        const ipinfoData = await ipinfoRes.json();
-        location = `${ipinfoData.city || 'Ẩn danh'}, ${ipinfoData.country || ''}`.trim();
+    if (ip && ip !== 'không xác định') {
+      try {
+        const ipinfoRes = await fetch(
+          `https://ipinfo.io/${ip}?token=${process.env.IPINFO_TOKEN}`
+        );
+        if (ipinfoRes.ok) {
+          const ipinfoData = await ipinfoRes.json();
+          const city = ipinfoData.city || 'Ẩn danh';
+          const country = ipinfoData.country || '';
+          location = country ? `${city}, ${country}` : city;
+        }
+      } catch (e) {
+        // Nếu ipinfo lỗi vẫn tiếp tục gửi thông báo
       }
-    } catch (e) {
-      // Nếu ipinfo error vẫn tiếp tục gửi thông báo mà không hiển thị location
     }
 
     const message = `
 🔔 Có khách truy cập mới!
 
-Trang: ${page || ''}
+Trang: ${page || '/'}
 Nguồn: ${referrer || 'Truy cập trực tiếp'}
-
+IP: ${ip}
 📍 Vị trí: ${location}
     `.trim();
 
@@ -60,5 +66,8 @@ Nguồn: ${referrer || 'Truy cập trực tiếp'}
       }),
     });
 
-    return NextResponse.json({ status: 'ok'
-      },
+    return NextResponse.json({ status: 'ok' });
+  } catch (error) {
+    return NextResponse.json({ error: 'Máy chủ lỗi' }, { status: 500 });
+  }
+}
