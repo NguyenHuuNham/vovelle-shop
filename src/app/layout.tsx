@@ -67,3 +67,39 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
+      className={`${spaceGrotesk.variable} ${plusJakarta.variable}`}
+      style={themeStyle}
+    >
+      <body className="min-h-screen bg-[var(--bg-obsidian)] text-[var(--ink-ivory)] antialiased font-sans">
+        <StoreProvider initialStorefront={storefront}>
+          <Navbar />
+          <main className="min-h-screen">{children}</main>
+          <Footer />
+          <CartDrawer />
+          <SearchModal />
+          <LiveChatWidget />
+        </StoreProvider>
+
+        <Script id="telegram-visit-notify" strategy="afterInteractive">
+          {`
+            try {
+              if (!sessionStorage.getItem("visit_notified")) {
+                sessionStorage.setItem("visit_notified", "true");
+                const time = new Date().toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" });
+                fetch("/api/notify-visit", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    page: window.location.pathname,
+                    referer: document.referrer || "",
+                    time: time,
+                  }),
+                }).catch(() => {});
+              }
+            } catch (e) {}
+          `}
+        </Script>
+      </body>
+    </html>
+  );
+}
