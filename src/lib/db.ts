@@ -57,7 +57,6 @@ declare global {
   var __vovellePgPool: Pool | undefined;
 }
 
-// Module-scope lazy singleton for PostgreSQL / Neon (uses DATABASE_URL on Vercel)
 function getPgPool(): Pool | null {
   const connectionString = (
     process.env.DATABASE_URL ||
@@ -410,7 +409,6 @@ function initSqliteSchema(db: SqliteDatabaseLike): void {
     );
   `);
 
-  // Safe local SQLite column migration for existing dev databases
   const orderCols = db.prepare('PRAGMA table_info(orders)').all() as { name: string }[];
   const colSet = new Set(orderCols.map((c) => String(c.name)));
   if (!colSet.has('carrier')) {
@@ -464,54 +462,10 @@ function seedSqliteIfEmpty(db: SqliteDatabaseLike): void {
   const productId = Number(productRes.lastInsertRowid);
 
   const variants = [
-    {
-      sku: 'VVL-GW-RED',
-      name: 'Red Devil',
-      tagline: 'Demon wings trailing chains. For the dog with a little attitude.',
-      accentHex: '#FF3B30',
-      glowRgba: 'rgba(255, 59, 48, 0.42)',
-      imageUrl: '/images/products/red-devil.jpg',
-      swatchUrl: '/images/products/swatch-red-devil.jpg',
-      galleryUrl: '/images/products/gallery-1-red.png',
-      stockQty: 142,
-      sortOrder: 1,
-    },
-    {
-      sku: 'VVL-GW-BLU',
-      name: 'Blue Angel',
-      tagline: 'Electric blue feathers. For the certified good boy.',
-      accentHex: '#00E5FF',
-      glowRgba: 'rgba(0, 229, 255, 0.40)',
-      imageUrl: '/images/products/blue-angel.jpg',
-      swatchUrl: '/images/products/swatch-blue-angel.jpg',
-      galleryUrl: '/images/products/gallery-3-husky.png',
-      stockQty: 118,
-      sortOrder: 2,
-    },
-    {
-      sku: 'VVL-GW-PNK',
-      name: 'Pink Angel',
-      tagline: 'Neon pink feathers. Main character energy.',
-      accentHex: '#FF38B8',
-      glowRgba: 'rgba(255, 56, 184, 0.42)',
-      imageUrl: '/images/products/pink-angel.jpg',
-      swatchUrl: '/images/products/swatch-pink-angel.jpg',
-      galleryUrl: '/images/products/gallery-4-pink.png',
-      stockQty: 94,
-      sortOrder: 3,
-    },
-    {
-      sku: 'VVL-GW-USA',
-      name: 'USA',
-      tagline: 'Stars and stripes in red, white and blue. Made for summer nights.',
-      accentHex: '#4F7CFF',
-      glowRgba: 'rgba(79, 124, 255, 0.42)',
-      imageUrl: '/images/products/usa-wings.jpg',
-      swatchUrl: '/images/products/swatch-usa.jpg',
-      galleryUrl: '/images/products/gallery-5-usa.png',
-      stockQty: 76,
-      sortOrder: 4,
-    },
+    { sku: 'VVL-GW-RED', name: 'Red Devil', tagline: 'Demon wings trailing chains. For the dog with a little attitude.', accentHex: '#FF3B30', glowRgba: 'rgba(255, 59, 48, 0.42)', imageUrl: '/images/products/red-devil.jpg', swatchUrl: '/images/products/swatch-red-devil.jpg', galleryUrl: '/images/products/gallery-1-red.png', stockQty: 142, sortOrder: 1 },
+    { sku: 'VVL-GW-BLU', name: 'Blue Angel', tagline: 'Electric blue feathers. For the certified good boy.', accentHex: '#00E5FF', glowRgba: 'rgba(0, 229, 255, 0.40)', imageUrl: '/images/products/blue-angel.jpg', swatchUrl: '/images/products/swatch-blue-angel.jpg', galleryUrl: '/images/products/gallery-3-husky.png', stockQty: 118, sortOrder: 2 },
+    { sku: 'VVL-GW-PNK', name: 'Pink Angel', tagline: 'Neon pink feathers. Main character energy.', accentHex: '#FF38B8', glowRgba: 'rgba(255, 56, 184, 0.42)', imageUrl: '/images/products/pink-angel.jpg', swatchUrl: '/images/products/swatch-pink-angel.jpg', galleryUrl: '/images/products/gallery-4-pink.png', stockQty: 94, sortOrder: 3 },
+    { sku: 'VVL-GW-USA', name: 'USA', tagline: 'Stars and stripes in red, white and blue. Made for summer nights.', accentHex: '#4F7CFF', glowRgba: 'rgba(79, 124, 255, 0.42)', imageUrl: '/images/products/usa-wings.jpg', swatchUrl: '/images/products/swatch-usa.jpg', galleryUrl: '/images/products/gallery-5-usa.png', stockQty: 76, sortOrder: 4 },
   ];
 
   const insertVariant = db.prepare(
@@ -520,51 +474,14 @@ function seedSqliteIfEmpty(db: SqliteDatabaseLike): void {
   );
   const variantIds: Record<string, number> = {};
   for (const v of variants) {
-    const r = insertVariant.run(
-      productId,
-      v.sku,
-      v.name,
-      v.tagline,
-      v.accentHex,
-      v.glowRgba,
-      v.imageUrl,
-      v.swatchUrl,
-      v.galleryUrl,
-      v.stockQty,
-      v.sortOrder
-    );
+    const r = insertVariant.run(productId, v.sku, v.name, v.tagline, v.accentHex, v.glowRgba, v.imageUrl, v.swatchUrl, v.galleryUrl, v.stockQty, v.sortOrder);
     variantIds[v.name] = Number(r.lastInsertRowid);
   }
 
   const reviews = [
-    {
-      author: 'Hannah M.',
-      breed: 'Golden Retriever',
-      variant: 'Pink Angel',
-      rating: 5,
-      title: 'It gets attention every single time we go out.',
-      body: "I got this for my golden and it gets attention every single time we go out. The wing projection is super bright at night and honestly looks even cooler in person. It's one of those products people stop and ask about right away.",
-    },
-    {
-      author: 'Jordan R.',
-      breed: 'Black Lab',
-      variant: 'Red Devil',
-      rating: 5,
-      title: 'Two people asked where I got it on the very first night.',
-      body: 'Usually pet accessories are either gimmicky or cheap looking, but this one really stands out. The projection effect is the part everyone notices first. I had two people ask where I got it on the very first night.',
-    },
-    {
-      author: 'Devon K.',
-      breed: 'Siberian Husky',
-      variant: 'Blue Angel',
-      rating: 5,
-      title: 'Eye-catching without being tacky.',
-      body: "I ordered this because I wanted something fun and unusual, and it did not disappoint. The effect is eye-catching without being tacky, and it makes nighttime walks way more memorable. I'd 100% buy this again as a gift for another pet lover.",
-    },
-    {
-      author: 'Chloe T.',
-      breed: 'French Bulldog',
-      variant: 'Pink Angel',
-      rating: 5,
-      title: 'She LOVED it.',
-      body: "I bought this as a gift 
+    { author: 'Hannah M.', breed: 'Golden Retriever', variant: 'Pink Angel', rating: 5, title: 'It gets attention every single time we go out.', body: "I got this for my golden and it gets attention every single time we go out. The wing projection is super bright at night and honestly looks even cooler in person. It's one of those products people stop and ask about right away." },
+    { author: 'Jordan R.', breed: 'Black Lab', variant: 'Red Devil', rating: 5, title: 'Two people asked where I got it on the very first night.', body: 'Usually pet accessories are either gimmicky or cheap looking, but this one really stands out. The projection effect is the part everyone notices first. I had two people ask where I got it on the very first night.' },
+    { author: 'Devon K.', breed: 'Siberian Husky', variant: 'Blue Angel', rating: 5, title: 'Eye-catching without being tacky.', body: "I ordered this because I wanted something fun and unusual, and it did not disappoint. The effect is eye-catching without being tacky, and it makes nighttime walks way more memorable. I'd 100% buy this again as a gift for another pet lover." },
+    { author: 'Chloe T.', breed: 'French Bulldog', variant: 'Pink Angel', rating: 5, title: 'She LOVED it.', body: "I bought this as a gift for my sister because she's obsessed with her dog, and she LOVED it. It's playful, unique, and makes regular walks feel way more fun. Definitely a great gift for dog parents who love cute attention-grabbing accessories." },
+    { author: 'Maya L.', breed: 'Australian Shepherd', variant: 'USA', rating: 5, title: 'Great for photos and videos too.', body: "I'm a total dog mom, so I'm always looking for fun things for my pup, and this was such a good buy. It makes my dog look adorable and it's great for photos and videos too. If you like products that feel a little extra in the best way, this is it." },
+    { author: 'Marcus V.', breed: 
