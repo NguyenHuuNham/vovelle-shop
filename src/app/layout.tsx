@@ -9,6 +9,7 @@ import { Footer } from '@/components/Footer';
 import { CartDrawer } from '@/components/CartDrawer';
 import { SearchModal } from '@/components/SearchModal';
 import { LiveChatWidget } from '@/components/LiveChatWidget';
+import { Analytics } from '@vercel/analytics/next';
 
 export const dynamic = 'force-dynamic';
 
@@ -92,6 +93,7 @@ export default async function RootLayout({
             } catch (e) {}
           `}
         </Script>
+        <Analytics />
       </body>
     </html>
   );
